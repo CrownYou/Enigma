@@ -1,0 +1,55 @@
+{
+  "name": "enigma-m56",
+  "version": "1.0.0",
+  "description": "Enigma M56 — a portable 56-symbol cipher machine with hand-wired rotors and Morse telegraph.",
+  "main": "main.js",
+  "author": "Enigma Workshop",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/core.test.js",
+    "test:config": "node scripts/config-test.js",
+    "smoke": "node scripts/smoke.js",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "45.6.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.enigmaworkshop.m56",
+    "productName": "Enigma M56",
+    "electronDist": "node_modules/electron/dist",
+    "npmRebuild": false,
+    "artifactName": "EnigmaM56-${version}-portable.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "EnigmaM56-${version}-portable.${ext}",
+      "requestExecutionLevel": "user"
+    }
+  }
+}

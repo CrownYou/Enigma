@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; font-src 'self' data:;">
+  <title>Enigma M56 · 恩尼格玛密码机</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true"><span>E</span></div>
+        <div class="brand-copy">
+          <h1>ENIGMA <b>M56</b></h1>
+          <p>ELECTRO-MECHANICAL CIPHER MACHINE · 56 SYMBOLS · BERLIN</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="status-pill" title="机器状态">
+          <span class="led" id="statusLed"></span>
+          <span id="statusText">待机 / READY</span>
+        </div>
+        <div class="menu-wrap">
+          <button class="btn brass" id="exportBtn" aria-haspopup="menu" aria-expanded="false"
+            title="导出完整配置">
+            <span class="btn-icon">⇩</span> 导出配置 <span class="menu-caret">▾</span>
+          </button>
+          <div class="menu" id="exportMenu" role="menu" hidden>
+            <button class="menu-item" id="exportFileItem" role="menuitem">导出为 TXT 文件</button>
+            <button class="menu-item" id="exportTextItem" role="menuitem">显示 Base64 文本</button>
+          </div>
+        </div>
+        <div class="menu-wrap">
+          <button class="btn brass" id="importBtn" aria-haspopup="menu" aria-expanded="false"
+            title="导入完整配置">
+            <span class="btn-icon">⇧</span> 导入配置 <span class="menu-caret">▾</span>
+          </button>
+          <div class="menu" id="importMenu" role="menu" hidden>
+            <button class="menu-item" id="importFileItem" role="menuitem">从 TXT 文件导入</button>
+            <button class="menu-item" id="importTextItem" role="menuitem">从文本导入</button>
+          </div>
+        </div>
+        <button class="btn dark" id="soundBtn" title="开启或关闭摩尔斯电报音">
+          <span class="btn-icon" id="soundIcon">♪</span>
+          <span id="soundLabel">电报音 开</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="machine" aria-label="恩尼格玛 M56 密码机">
+        <div class="machine-rail">
+          <span class="serial">SN · 056-1930</span>
+          <span class="rail-title">WALZENWERK</span>
+          <span class="rail-dot"></span>
+          <span class="serial">MADE IN BERLIN</span>
+        </div>
+
+        <div class="rotor-deck">
+          <div class="deck-label">
+            <span>WALZENSATZ · 转子组</span>
+            <span class="deck-note">滚轮转动转子 · 输入随机数生成内部接线</span>
+            <button class="mini deck-random" id="randomRotorState" type="button"
+              title="随机生成三个转子的环设置和位置（不改动内部接线）">随机转子状态</button>
+          </div>
+          <div class="rotor-bank" id="rotorBank"></div>
+        </div>
+
+        <div class="lamp-panel">
+          <div class="panel-label">
+            <span>LAMPBOARD <em>· 灯板</em></span>
+            <span class="lamp-readout">
+              <span class="tape" id="machineTape" title="最近的输出（纸带）"></span>
+              输出 <b id="lampReadout">–</b>
+            </span>
+          </div>
+          <div class="lampboard" id="lampboard" aria-label="灯泡显示板"></div>
+        </div>
+
+        <div class="keyboard-panel">
+          <div class="panel-label">
+            <span>TASTATUR <em>· 键盘</em></span>
+            <span class="hint">点击按键，或在右侧输入框输入</span>
+          </div>
+          <div class="keyboard" id="keyboard" aria-label="恩尼格玛键盘"></div>
+        </div>
+
+        <div class="machine-foot">
+          <span><i class="foot-led"></i> 56 字符 · 3 转子 · 1 反射器</span>
+          <span class="foot-morse">MORSE TELEGRAPH · 680 Hz</span>
+          <span class="foot-brand">E M56</span>
+        </div>
+      </section>
+
+      <aside class="console" aria-label="控制台">
+        <section class="panel plug-panel">
+          <div class="panel-head">
+            <div>
+              <h2>STECKERBRETT</h2>
+              <p>接线板 · 手动插线</p>
+            </div>
+            <span class="badge" id="plugCount">0 / 13</span>
+          </div>
+          <div class="plugboard-wrap" id="plugboardWrap">
+            <svg class="cable-layer" id="cableLayer" aria-hidden="true"></svg>
+            <div class="plugboard" id="plugboard" aria-label="接线板插孔"></div>
+          </div>
+          <div class="plug-foot">
+            <span id="plugHint">点击两个插孔连接线缆</span>
+            <div class="plug-actions">
+              <button class="mini" id="randomPlug" type="button"
+                title="随机生成 6–13 根插线（不改动转子和反射器）">随机接线</button>
+              <button class="mini" id="clearPlug" type="button">清空接线</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel message-panel">
+          <div class="panel-head">
+            <div>
+              <h2>MELDUNG</h2>
+              <p>报文 · 输入与输出</p>
+            </div>
+            <div class="message-head-actions">
+              <button class="mini help-btn" id="helpBtn" type="button"
+                title="查看加密与解密说明：转子初始位置必须保持一致">? 使用说明</button>
+              <span class="badge" id="charCount">0 字符</span>
+            </div>
+          </div>
+
+          <label class="field">
+            <span class="field-label">输入框 <em>INPUT</em></span>
+            <textarea id="plainInput" rows="3" spellcheck="false" autocomplete="off"
+              title="光标在末尾时按 Backspace：删除最后一个字符，并让转子和齿轮后退一格"
+              placeholder="在这里输入明文或密文，或按下左侧键盘…"></textarea>
+          </label>
+
+          <label class="field">
+            <span class="field-label">
+              输出框 <em>OUTPUT</em>
+              <button class="mini" id="copyBtn" type="button">复制</button>
+            </span>
+            <textarea id="cipherOutput" rows="5" readonly spellcheck="false"
+              placeholder="处理后的字符会显示在这里"></textarea>
+          </label>
+
+          <div class="message-actions">
+            <button class="mini" id="clearInput" type="button">清空输入</button>
+            <button class="mini" id="clearOutput" type="button">清空输出</button>
+            <button class="mini" id="resetRotors" type="button" title="转子回到最近一次手动设置、滚轮调整或随机状态时的环设置与位置">复位转子</button>
+            <button class="mini" id="restoreDefault" type="button" title="恢复出厂默认的转子、反射器和接线板">恢复默认</button>
+          </div>
+        </section>
+
+        <section class="panel signal-panel">
+          <div class="signal-top">
+            <div class="morse-badge" id="morseSymbol" aria-live="polite">–</div>
+            <div class="morse-info">
+              <span class="eyebrow">TELEGRAPH</span>
+              <div class="morse-code" id="morseCode">· − ·</div>
+              <div class="morse-status" id="morseStatus">电报待机</div>
+            </div>
+            <div class="speaker-bars" id="speakerBars" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+          <div class="volume-row">
+            <span>音量</span>
+            <input id="volume" type="range" min="0" max="100" value="55" aria-label="电报音量">
+            <span class="volume-value" id="volumeValue">55</span>
+          </div>
+          <div class="signal-foot">
+            <span>摩尔斯电码</span>
+            <span id="queueStatus">队列 0</span>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="statusbar">
+      <span id="footerConfig">配置 enigma-m56 · v1</span>
+      <span id="footerPositions">转子位置 A · A · A</span>
+      <span id="footerVersion">Enigma M56</span>
+    </footer>
+  </div>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close-modal="true"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">INTERNALS</span>
+          <h3 id="modalTitle">转子接线</h3>
+        </div>
+        <button class="modal-close" id="modalClose" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="importFile" accept="text/plain,.txt,.b64,application/json,.json" hidden>
+
+  <script src="core.js"></script>
+  <script src="morse.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

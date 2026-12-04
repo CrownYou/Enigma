@@ -1,0 +1,9 @@
+node_modules/
+dist/
+tools/
+*.log
+smoke*.png
+smoke-result.json
+config-test-result.json
+crop_*.png
+portable-icon.png
